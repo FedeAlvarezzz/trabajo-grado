@@ -4,11 +4,7 @@ import co.edu.uniquindio.parking.model.enums.RolUsuario;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Entity
 @Table(name = "usuarios")
 public class Usuario {
@@ -18,8 +14,11 @@ public class Usuario {
     @Column(name = "id_usuario", nullable = false, length = 36)
     private String idUsuario;
 
-    @Column(nullable = false, length = 30)
+    @Column(nullable = false, unique = true, length = 50)
     private String username;
+
+    @Column(name = "nombre_completo", nullable = false, length = 100)
+    private String nombreCompleto;
 
     @Column(nullable = false, unique = true, length = 120)
     private String correo;
@@ -34,5 +33,4 @@ public class Usuario {
     @Builder.Default
     @Column(nullable = false)
     private Boolean activo = true;
-
 }

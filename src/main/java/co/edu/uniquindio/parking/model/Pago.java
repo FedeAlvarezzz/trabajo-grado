@@ -5,17 +5,12 @@ import co.edu.uniquindio.parking.model.enums.EstadoPago;
 import co.edu.uniquindio.parking.model.enums.MetodoPago;
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Entity
-@Table(name = "pago")
+@Table(name = "pagos")
 public class Pago {
 
     @Id
@@ -24,10 +19,10 @@ public class Pago {
     private String idPago;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "registro_id",  nullable = false)
-    private RegistroAuditoria registroAuditoria;
+    @JoinColumn(name = "ticket_id", nullable = false)
+    private Ticket ticket;
 
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(name = "monto_total", nullable = false, precision = 10, scale = 2)
     private BigDecimal montoTotal;
 
     @Enumerated(EnumType.STRING)
@@ -39,8 +34,15 @@ public class Pago {
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 15)
-    private EntornoPago entornoPago;
+    @Column(name = "entorno_pago", nullable = false, length = 15)
+    private EntornoPago entornoPago = EntornoPago.SANDBOX;
+
+    // Clave de idempotencia devuelta por la pasarela Sandbox (CU-03 / CU-06)
+    @Column(name = "token_pasarela", unique = true, length = 100)
+    private String tokenPasarela;
+
+    @Column(name = "codigo_autorizacion", length = 50)
+    private String codigoAutorizacion;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -48,6 +50,4 @@ public class Pago {
 
     @Column(name = "fecha_pago", nullable = false)
     private LocalDateTime fechaPago;
-
-
 }

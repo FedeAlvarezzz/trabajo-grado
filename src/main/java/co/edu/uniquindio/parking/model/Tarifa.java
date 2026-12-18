@@ -3,14 +3,10 @@ package co.edu.uniquindio.parking.model;
 import co.edu.uniquindio.parking.model.enums.TipoVehiculo;
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Entity
 @Table(name = "tarifas")
 public class Tarifa {
@@ -30,13 +26,22 @@ public class Tarifa {
     @Column(name = "valor_hora", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorHora;
 
+    @Column(name = "tarifa_plena", nullable = false, precision = 10, scale = 2)
+    private BigDecimal tarifaPlena;
+
     @Builder.Default
     @Column(name = "minutos_fraccion", nullable = false)
-    private Integer minutosFraccion;
+    private Integer minutosFraccion = 15;
 
     @Builder.Default
     @Column(name = "minutos_gracia_salida", nullable = false)
-    private Integer minutosGracia;
+    private Integer minutosGracia = 15;
+
+    @Column(name = "vigencia_desde", nullable = false)
+    private LocalDateTime vigenciaDesde;
+
+    @Column(name = "vigencia_hasta")
+    private LocalDateTime vigenciaHasta;
 
     @Builder.Default
     @Column(nullable = false)

@@ -1,78 +1,39 @@
 package co.edu.uniquindio.parking.model;
 
-import co.edu.uniquindio.parking.model.enums.EstadoAcceso;
 import jakarta.persistence.*;
 import lombok.*;
-
-import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Entity
-@Table(name = "registros_auditoria")
+@Table(name = "auditorias")
 public class RegistroAuditoria {
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id_registro", nullable = false, length = 36)
-    private Integer idRegistro;
+    @Column(name = "id_auditoria", nullable = false, length = 36)
+    private String idAuditoria;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "vehiculo_placa", nullable = false)
-    private Vehiculo vehiculo;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "celda_id", nullable = false)
-    private Celda celda;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "tarifa_id", nullable = false)
-    private Tarifa tarifa;
-
+    // 0..1: NULL en eventos disparados automáticamente por el sistema/LPR
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
 
-    @Column(name = "fecha_ingreso", nullable = false)
-    private LocalDateTime fechaIngreso;
+    @Column(nullable = false, length = 50)
+    private String accion;
 
-    @Column(name = "fecha_salida")
-    private LocalDateTime fechaSalida;
+    @Column(name = "entidad_afectada", nullable = false, length = 30)
+    private String entidadAfectada;
 
-    @Column(name = "fecha_limite_salida")
-    private LocalDateTime fechaLimiteSalida;
+    @Column(name = "id_registro_afectado", nullable = false, length = 100)
+    private String idRegistroAfectado;
 
-    @Column(name = "valor_calculado", precision = 10, scale = 2)
-    private BigDecimal valorCalculado;
+    @Column(length = 255)
+    private String motivo;
 
-    @Builder.Default
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private EstadoAcceso estado = EstadoAcceso.ACTIVO;
+    @Column(name = "fecha_hora", nullable = false)
+    private LocalDateTime fechaHora;
 
-    @Column
-    private String observaciones;
-
-    @Builder.Default
-    @OneToMany(mappedBy = "registroAuditoria", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    private List<ModuloLPR> capturas = new ArrayList<>();
-
-    @Builder.Default
-    @OneToMany(mappedBy = "registroAuditoria", cascade = CascadeType.ALL)
-    private List<Pago> pagos = new ArrayList<>();
-
-    @Transient
-    public long getTiempoTotalMinutos() {
-        if (fechaIngreso == null) {
-            return 0L;
-        }
-        LocalDateTime fin = (fechaSalida != null) ? fechaSalida : LocalDateTime.now();
-        return Math.max(0L, Duration.between(fechaIngreso, fin).toMinutes());
-    }
+    @Column(name = "direccion_ip", length = 45)
+    private String direccionIp;
 }
