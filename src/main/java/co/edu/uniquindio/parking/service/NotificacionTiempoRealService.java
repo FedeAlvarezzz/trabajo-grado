@@ -7,7 +7,6 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 
 /**
  * Publica eventos en tiempo real hacia el Dashboard administrativo mediante STOMP WebSockets (CU-04, RF-13).
@@ -33,11 +32,20 @@ public class NotificacionTiempoRealService {
     }
 
     public void notificarAlertaOperativa(String tipoAlerta, String puntoCaptura, String mensaje) {
-        messagingTemplate.convertAndSend(TOPIC_ALERTAS_LPR, Map.of(
-                "tipoAlerta", tipoAlerta,
-                "puntoCaptura", puntoCaptura != null ? puntoCaptura : "SISTEMA",
-                "mensaje", mensaje,
-                "timestamp", LocalDateTime.now().toString()
-        ));
+        AlertaOperativaWsDTO alerta = new AlertaOperativaWsDTO(
+                tipoAlerta,
+                puntoCaptura != null ? puntoCaptura : "SISTEMA",
+                mensaje,
+                LocalDateTime.now()
+        );
+        messagingTemplate.convertAndSend(TOPIC_ALERTAS_LPR, alerta);
+    }
+
+    public record AlertaOperativaWsDTO(
+            String tipoAlerta,
+            String puntoCaptura,
+            String mensaje,
+            LocalDateTime timestamp
+    ) {
     }
 }
