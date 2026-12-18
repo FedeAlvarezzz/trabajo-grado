@@ -1,8 +1,10 @@
 package co.edu.uniquindio.parking.dto.vehiculo;
 
 import co.edu.uniquindio.parking.model.enums.TipoEventoLPR;
+import co.edu.uniquindio.parking.util.PlacaUtils;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public record CapturaFallidaRequestDTO(
         @NotBlank(message = "El punto de captura es obligatorio")
@@ -22,5 +24,12 @@ public record CapturaFallidaRequestDTO(
         Integer tiempoProcesamientoMs,
 
         @Size(max = 255)
-        String rutaImagen
-) {}
+        String rutaImagen,
+
+        @PastOrPresent(message = "La fecha de captura no puede ser futura")
+        LocalDateTime fechaCaptura
+) {
+    public CapturaFallidaRequestDTO {
+        placaParcial = PlacaUtils.normalizar(placaParcial);
+    }
+}

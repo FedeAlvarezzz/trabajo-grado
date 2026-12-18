@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Entity
@@ -34,8 +36,16 @@ public class Tarifa {
     private Integer minutosFraccion = 15;
 
     @Builder.Default
+    @Column(name = "minutos_cortesia", nullable = false)
+    private Integer minutosCortesia = 0;
+
+    @Builder.Default
     @Column(name = "minutos_gracia_salida", nullable = false)
     private Integer minutosGracia = 15;
+
+    @Builder.Default
+    @Column(name = "minutos_tolerancia_hora", nullable = false)
+    private Integer minutosToleranciaHora = 0;
 
     @Column(name = "vigencia_desde", nullable = false)
     private LocalDateTime vigenciaDesde;
@@ -50,4 +60,9 @@ public class Tarifa {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
+
+    @Builder.Default
+    @OneToMany(mappedBy = "tarifa", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("minutoDesde ASC")
+    private List<TramoTarifa> tramos = new ArrayList<>();
 }

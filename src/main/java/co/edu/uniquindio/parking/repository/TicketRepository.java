@@ -15,10 +15,11 @@ public interface TicketRepository extends JpaRepository<Ticket, String> {
     Optional<Ticket> findByVehiculoPlacaAndEstadoIn(String placa, List<EstadoAcceso> estados);
 
     @Query("""
-           SELECT t FROM Ticket t
+           SELECT DISTINCT t FROM Ticket t
            JOIN FETCH t.vehiculo
            JOIN FETCH t.celda
-           JOIN FETCH t.tarifa
+           JOIN FETCH t.tarifa tar
+           LEFT JOIN FETCH tar.tramos
            WHERE t.vehiculo.placa = :placa AND t.estado IN :estados
            """)
     Optional<Ticket> findTicketAbiertoConDetalles(

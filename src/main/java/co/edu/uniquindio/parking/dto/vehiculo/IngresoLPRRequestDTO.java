@@ -1,14 +1,16 @@
 package co.edu.uniquindio.parking.dto.vehiculo;
 
 import co.edu.uniquindio.parking.model.enums.TipoVehiculo;
+import co.edu.uniquindio.parking.util.PlacaUtils;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public record IngresoLPRRequestDTO(
         @NotBlank(message = "La placa es obligatoria")
         @Pattern(
-                regexp = "(?i)^[A-Z]{3}[0-9]{2}[0-9A-Z]?$",
-                message = "Formato de placa colombiana inválido (ej. ABC123 o ABC12D)"
+                regexp = PlacaUtils.PLACA_COLOMBIA_REGEX,
+                message = "Formato de placa colombiana inválido (ej. ABC123, ABC12D o ABC12)"
         )
         String placa,
 
@@ -28,5 +30,13 @@ public record IngresoLPRRequestDTO(
         Integer tiempoProcesamientoMs,
 
         @Size(max = 255)
-        String rutaImagen
-) {}
+        String rutaImagen,
+
+        // Permite conservar la hora original de captura cuando el módulo LPR reintenta en diferido (RN-04)
+        @PastOrPresent(message = "La fecha de captura no puede ser futura")
+        LocalDateTime fechaCaptura
+) {
+    public IngresoLPRRequestDTO {
+        placa = PlacaUtils.normalizar(placa);
+    }
+}
